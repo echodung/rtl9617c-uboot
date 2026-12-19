@@ -11,6 +11,7 @@
 #include <linux/compiler.h>
 #include <efi_loader.h>
 #include <semihosting.h>
+#include <raw_trace.h>
 
 DECLARE_GLOBAL_DATA_PTR;
 
@@ -145,6 +146,8 @@ static bool smh_emulate_trap(struct pt_regs *regs)
  */
 void do_bad_sync(struct pt_regs *pt_regs)
 {
+	raw_trace_hex("\n[XS] esr=", pt_regs->esr);
+	raw_trace_hex("[XS] elr=", pt_regs->elr);
 	efi_restore_gd();
 	printf("Bad mode in \"Synchronous Abort\" handler, esr 0x%08lx\n",
 	       pt_regs->esr);
@@ -158,6 +161,8 @@ void do_bad_sync(struct pt_regs *pt_regs)
  */
 void do_bad_irq(struct pt_regs *pt_regs)
 {
+	raw_trace_hex("\n[XI] esr=", pt_regs->esr);
+	raw_trace_hex("[XI] elr=", pt_regs->elr);
 	efi_restore_gd();
 	printf("Bad mode in \"Irq\" handler, esr 0x%08lx\n", pt_regs->esr);
 	show_regs(pt_regs);
@@ -170,6 +175,8 @@ void do_bad_irq(struct pt_regs *pt_regs)
  */
 void do_bad_fiq(struct pt_regs *pt_regs)
 {
+	raw_trace_hex("\n[XF] esr=", pt_regs->esr);
+	raw_trace_hex("[XF] elr=", pt_regs->elr);
 	efi_restore_gd();
 	printf("Bad mode in \"Fiq\" handler, esr 0x%08lx\n", pt_regs->esr);
 	show_regs(pt_regs);
@@ -182,6 +189,8 @@ void do_bad_fiq(struct pt_regs *pt_regs)
  */
 void do_bad_error(struct pt_regs *pt_regs)
 {
+	raw_trace_hex("\n[XE] esr=", pt_regs->esr);
+	raw_trace_hex("[XE] elr=", pt_regs->elr);
 	efi_restore_gd();
 	printf("Bad mode in \"Error\" handler, esr 0x%08lx\n", pt_regs->esr);
 	show_regs(pt_regs);
@@ -194,6 +203,8 @@ void do_bad_error(struct pt_regs *pt_regs)
  */
 void do_sync(struct pt_regs *pt_regs)
 {
+	raw_trace_hex("\n[AS] esr=", pt_regs->esr);
+	raw_trace_hex("[AS] elr=", pt_regs->elr);
 	if (CONFIG_IS_ENABLED(SEMIHOSTING_FALLBACK) &&
 	    smh_emulate_trap(pt_regs))
 		return;
@@ -211,6 +222,8 @@ void do_sync(struct pt_regs *pt_regs)
  */
 void do_irq(struct pt_regs *pt_regs)
 {
+	raw_trace_hex("\n[AI] esr=", pt_regs->esr);
+	raw_trace_hex("[AI] elr=", pt_regs->elr);
 	efi_restore_gd();
 	printf("\"Irq\" handler, esr 0x%08lx\n", pt_regs->esr);
 	show_regs(pt_regs);
@@ -223,6 +236,8 @@ void do_irq(struct pt_regs *pt_regs)
  */
 void do_fiq(struct pt_regs *pt_regs)
 {
+	raw_trace_hex("\n[AF] esr=", pt_regs->esr);
+	raw_trace_hex("[AF] elr=", pt_regs->elr);
 	efi_restore_gd();
 	printf("\"Fiq\" handler, esr 0x%08lx\n", pt_regs->esr);
 	show_regs(pt_regs);
@@ -238,6 +253,8 @@ void do_fiq(struct pt_regs *pt_regs)
  */
 void __weak do_error(struct pt_regs *pt_regs)
 {
+	raw_trace_hex("\n[AE] esr=", pt_regs->esr);
+	raw_trace_hex("[AE] elr=", pt_regs->elr);
 	efi_restore_gd();
 	printf("\"Error\" handler, esr 0x%08lx\n", pt_regs->esr);
 	show_regs(pt_regs);

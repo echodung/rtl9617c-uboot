@@ -10,6 +10,7 @@
  */
 
 #include <config.h>
+#include <raw_trace.h>
 #include <api.h>
 #include <bootstage.h>
 #include <cpu_func.h>
@@ -109,8 +110,10 @@ static int initr_reloc(void)
  */
 static int initr_caches(void)
 {
+	raw_trace("[C]");
 	/* Enable caches */
 	enable_caches();
+	raw_trace("[c]");
 	return 0;
 }
 #endif
@@ -264,12 +267,16 @@ static int initr_dm(void)
 	gd->timer = NULL;
 #endif
 	bootstage_start(BOOTSTAGE_ID_ACCUM_DM_R, "dm_r");
+	raw_trace("[D]");
 	ret = dm_init_and_scan(false);
 	bootstage_accum(BOOTSTAGE_ID_ACCUM_DM_R);
 	if (ret)
 		return ret;
 
-	return dm_autoprobe();
+	raw_trace("[s]");
+	ret = dm_autoprobe();
+	raw_trace("[d]");
+	return ret;
 }
 #endif
 
@@ -390,8 +397,10 @@ static int initr_flash(void)
 /* go init the NAND */
 static int initr_nand(void)
 {
+	raw_trace("[N]");
 	puts("NAND:  ");
 	nand_init();
+	raw_trace("[n]");
 	printf("%lu MiB\n", nand_size() / 1024);
 	return 0;
 }
@@ -446,6 +455,7 @@ static int should_load_env(void)
 
 static int initr_env(void)
 {
+	raw_trace("[V]");
 	/* initialize environment */
 	if (should_load_env())
 		env_relocate();
@@ -466,6 +476,7 @@ static int initr_env(void)
 	/* Initialize from environment */
 	image_load_addr = env_get_ulong("loadaddr", 16, image_load_addr);
 
+	raw_trace("[v]");
 	return 0;
 }
 
@@ -778,6 +789,7 @@ static void initcall_run_r(void)
 
 void board_init_r(gd_t *new_gd, ulong dest_addr)
 {
+	raw_trace("\n[R]\n");
 	/*
 	 * The pre-relocation drivers may be using memory that has now gone
 	 * away. Mark serial as unavailable - this will fall back to the debug

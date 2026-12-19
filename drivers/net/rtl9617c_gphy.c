@@ -7,6 +7,7 @@
 #include <asm/unaligned.h>
 #include <asm/arch/registers.h>
 #include <linux/arm-smccc.h>
+#include <raw_trace.h>
 #include <linux/bitops.h>
 #include <linux/delay.h>
 #include <linux/kernel.h>
@@ -125,8 +126,10 @@ static void gphy_load_otp(void)
 	memset(&gphy_efuse, 0, sizeof(gphy_efuse));
 	flush_dcache_range((unsigned long)gphy_otp,
 			   (unsigned long)gphy_otp + sizeof(gphy_otp));
+	raw_trace_hex("[S] otp buf=", (unsigned long)virt_to_phys(gphy_otp));
 	arm_smccc_smc(RTL9617C_OTP_SMC, 0, 0,
 		      (unsigned long)virt_to_phys(gphy_otp), 0, 0, 0, 0, &res);
+	raw_trace_hex("[s] otp ret=", res.a0);
 	invalidate_dcache_range((unsigned long)gphy_otp,
 				(unsigned long)gphy_otp + sizeof(gphy_otp));
 	if (res.a0) {

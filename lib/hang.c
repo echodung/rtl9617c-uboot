@@ -11,6 +11,7 @@
 #include <hang.h>
 #include <stdio.h>
 #include <os.h>
+#include <raw_trace.h>
 
 /**
  * hang - stop processing by staying in an endless loop
@@ -22,6 +23,7 @@
  */
 void hang(void)
 {
+	raw_trace("\n[H] HANG\n");
 #if !defined(CONFIG_XPL_BUILD) || \
 		(CONFIG_IS_ENABLED(LIBCOMMON_SUPPORT) && \
 		 CONFIG_IS_ENABLED(SERIAL))

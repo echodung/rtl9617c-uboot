@@ -10,6 +10,7 @@
  */
 
 #include <config.h>
+#include <raw_trace.h>
 #include <bloblist.h>
 #include <bootstage.h>
 #include <clock_legacy.h>
@@ -736,6 +737,7 @@ static int setup_reloc(void)
 		      gd->start_addr_sp);
 	}
 
+	raw_trace("[J]\n");
 	return 0;
 }
 

@@ -17,17 +17,22 @@
 #endif
 #include <linux/errno.h>
 #include <rtl9617c_gphy.h>
+#include <raw_trace.h>
 
 DECLARE_GLOBAL_DATA_PTR;
 
 int board_init(void)
 {
+	raw_trace("[B]");
 	rtl9617c_early_init();
+	raw_trace("[E]");
 #ifdef CONFIG_RTK_WEB_FAILSAFE
 	rtk_board_reset_latch();
+	raw_trace("[L]");
 #endif
 
 	rtl9617c_gphy_init();
+	raw_trace("[g]");
 
 	return 0;
 }
